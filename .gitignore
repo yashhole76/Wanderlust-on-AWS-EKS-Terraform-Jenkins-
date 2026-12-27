@@ -3,3 +3,9 @@ coverage/
 dist/
 .env
 .env.local
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.pem
