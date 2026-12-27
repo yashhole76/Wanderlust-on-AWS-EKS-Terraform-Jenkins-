@@ -1,31 +1,19 @@
-# Stage 1
-FROM node:21 AS backend-builder
-
-# setup the working dir
+# Stage 1: build aur test
+FROM node:22 AS backend-builder
 WORKDIR /app
 
-# code
+COPY package*.json ./
+RUN npm ci
+
 COPY . .
-
-# packages install
-RUN npm i
-
-# tests
 RUN npx jest tests/unit --ci --forceExit
 
-# Stage 2
-FROM node:21-slim
-
-# setup the working dir
+# Stage 2: run
+FROM node:22-slim
 WORKDIR /app
-
-# copy the above stage as compressed
 COPY --from=backend-builder /app .
-
 COPY .env.docker .env
 
-# Port
+USER node
 EXPOSE 8080
-
-# App
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
