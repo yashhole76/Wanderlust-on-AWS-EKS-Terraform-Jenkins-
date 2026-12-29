@@ -4,10 +4,11 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# empty = the browser calls /api on the same address, and Nginx forwards it
 ENV VITE_API_PATH=""
 RUN npm run build
 
-# Stage 2: Nginx se serve
+# Stage 2: serve with Nginx
 FROM nginx:stable-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=frontend-builder /app/dist /usr/share/nginx/html
